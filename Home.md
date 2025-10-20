@@ -1,19 +1,35 @@
-# 🚀 测活-测速-媒体检测流水线工厂
+<!-- 项目logo -->
+<p align="center">
+  <img src="https://raw.githubusercontent.com/sinspired/subs-check/main/doc/logo/logo.png" alt="Project Logo" width="200"/>
+</p>
+
+<h2 align="center">Subs-Check</h1>
+
+<p align="center" color="#6a737d">
+High-performance proxy subscription checker.
+</p>
 
 [![Release](https://img.shields.io/github/v/release/sinspired/subs-check?logo=github)](https://github.com/sinspired/subs-check/releases)
 [![Docker Pulls](https://img.shields.io/docker/pulls/sinspired/subs-check?logo=docker)](https://hub.docker.com/r/sinspired/subs-check)
 [![GHCR](https://img.shields.io/badge/ghcr.io-available-blue?logo=github)](https://ghcr.io/sinspired/subs-check)
+[![GitHub Release](https://img.shields.io/github/v/release/sinspired/SubsCheck-Win-GUI?display_name=release&style=social&logo=github&label=WindowsGUI界面)](https://github.com/sinspired/SubsCheck-Win-GUI/releases/latest)
 
-本项目基于 [beck-8](https://github.com/beck-8/subs-check)，新增[**自适应流水线高并发模式**](#1-测活-测速-媒体检测分阶段流水线自适应高并发)、[增强位置标签](#2-增强位置标签)、[优化内存](#3-优化内存)、[智能节点乱序](#4-智能节点乱序减少节点被测速-测死-的概率)、[历次检测可用节点](#5-保存并加载-历次-检测可用节点)。大幅优化性能，减少数倍检测时间。
+# 🚀 subs-check 性能版
 
-支持多平台构建和容器化部署：[Docker 部署](#🐳-docker-运行)
+新增：[**自适应流水线高并发模式**](#1-测活-测速-媒体检测分阶段流水线自适应高并发)、[增强位置标签](#2-增强位置标签)、[优化内存](#3-优化内存)、[智能节点乱序](#4-智能节点乱序减少节点被测速-测死-的概率)、[历次检测可用节点](#5-保存并加载-历次-检测可用节点)、[自动检测代理](#-优化系统代理和github代理设置可选)。**大幅优化性能，减少数倍检测时间。**
+
+💡从版本 `v1.9.0` 开始，支持 [自动检查更新，无缝升级新版本](#6-自动检查更新无缝升级新版本)；自版本 `v1.9.3` 开始，重新设计了 [全新的 WebUI管理界面](#-重新设计的-webui管理界面)。
+
+🐳 支持多平台构建和容器化部署：[Docker 部署](#-docker-运行)
 
 > **⚠️ 注意：** 功能更新频繁，请查看最新的[配置文件](https://github.com/sinspired/subs-check/blob/main/config/config.example.yaml)以获取最新功能。
 
 ## ✨ 特性
 
+- **📦 自动检查更新，无缝升级新版本**
 - **📈 自适应高并发模式**
 - **🎫 增强位置标签显示**
+- **🚦 检测系统代理、GitHub代理可用性，并自动设置**
 - **🔗 订阅合并**
 - **🔍 节点可用性检测**
 - **🗑️ 节点去重**
@@ -26,6 +42,20 @@
 - **🖥️ WEB 控制面板**
 - **⏰ 支持 Crontab 表达式**
 - **🖥️ 多平台支持**
+
+## 📸 预览
+
+![preview](https://raw.githubusercontent.com/sinspired/subs-check/main/doc/images/preview.png)  
+![result](https://raw.githubusercontent.com/sinspired/subs-check/main/doc/images/results.png) 
+
+### ✨ 重新设计的 WebUI管理界面
+
+![login](https://raw.githubusercontent.com/sinspired/subs-check/main/doc/images/login.png)
+![WebUI](https://raw.githubusercontent.com/sinspired/subs-check/main/doc/images/WebUI.png)
+
+|                                  |                                        |
+| -------------------------------- | -------------------------------------- |
+| ![tgram](https://raw.githubusercontent.com/sinspired/subs-check/main/doc/images/tgram.png) | ![dingtalk](https://raw.githubusercontent.com/sinspired/subs-check/main/doc/images/dingtalk.png) |
 
 ## **✨ 新增功能和性能优化**
 
@@ -64,6 +94,7 @@ maxmind-db-path: ""       # 指定位置数据库
 
 - 去重后，释放原数据
 - 结束检测，手动释放节点缓存
+- 每个检测任务结束，结束空闲tcp连接占用
 - pre-release 使用绿茶垃圾回收(测试中)
 
 ```powershell
@@ -105,11 +136,55 @@ threshold:  0.75
 进度: [===========================================> ] 95.7% (11280/11788) 可用: 133
 ```
 
+### 6. 自动检查更新，无缝升级新版本
+
+- 软件启动时更新：重启后打开新窗口
+- 定时更新任务：静默重启，如需关闭任务，直接关闭终端控制台即发送关闭信号
+
+```yaml
+# 是否开启新版本更新
+# 支持启动时检查更新及定时更新任务,无缝升级新版本
+# 支持apprise API通知渠道
+# true: 自动更新; false: 不更新
+update: false
+# 启动时检查更新版本
+update-on-startup: true
+# 定时检查更新
+# "0 0,9,21 * * *" 默认每天0点,9点,21点检查更新
+cron-chek-update: "0 0,9,21 * * *"
+# 使用预发布版本
+prerelease: false
+```
+
 ## 🛠️ 部署与使用
 
 > 首次运行会在当前目录生成默认配置文件。
 
-### 🪜 代理设置（可选）
+### 🪜 优化系统代理和github代理设置（可选）
+
+> 新增: 自动检测并设置系统代理;自动检测筛选github代理并设置
+
+```yaml
+# 新增设置项
+# 优先级 1.system-proxy;2.github-proxy;3.ghproxy-group
+# 即使未设置,也会检测常见端口(v2ray\clash)的系统代理自动设置
+
+# 系统代理设置: 适用于拉取代理、消息推送、文件上传等等。
+# 写法跟环境变量一样，修改需重启生效
+# system-proxy: "http://username:password@192.168.1.1:7890"
+# system-proxy: "socks5://username:password@192.168.1.1:7890"
+system-proxy: ""
+# Github 代理：获取订阅使用
+# github-proxy: "https://ghfast.top/"
+github-proxy: ""
+# GitHub 代理列表：程序会自动筛选可用的 GitHub 代理
+ghproxy-group:
+# - https://ghp.yeye.f5.si/
+# - https://git.llvho.com/
+# - https://hub.885666.xyz/
+# - https://p.jackyu.cn/
+# - https://github.cnxiaobai.com/
+```
 
 <details>
   <summary>展开查看</summary>
@@ -147,7 +222,7 @@ github-proxy: "https://custom-domain/raw/"
 
 > **⚠️ 注意：** 避免使用 Speedtest 或 Cloudflare 下载链接，因为部分节点会屏蔽测速网站。
 
-1. 将 [worker.js](./doc/cloudflare/worker.js) 部署到 Cloudflare Workers。
+1. 将 [worker.js](https://raw.githubusercontent.com/sinspired/subs-check/main/doc/cloudflare/worker.js) 部署到 Cloudflare Workers。
 2. 绑定自定义域名（避免被节点屏蔽）。
 3. 在配置文件中设置 `speed-test-url` 为你的 Workers 地址：
 
@@ -278,9 +353,9 @@ notify-title: "🔔 节点状态更新"
 > **⚠️ 注意：** 选择保存方法时，请更改 `save-method` 配置。
 
 - **本地保存**：保存到 `./output` 文件夹。
-- **R2**：保存到 Cloudflare R2 [配置方法](./doc/r2.md)。
-- **Gist**：保存到 GitHub Gist [配置方法](./doc/gist.md)。
-- **WebDAV**：保存到 WebDAV 服务器 [配置方法](./doc/webdav.md)。
+- **R2**：保存到 Cloudflare R2 [配置方法](https://raw.githubusercontent.com/sinspired/subs-check/main/doc/r2.md)。
+- **Gist**：保存到 GitHub Gist [配置方法](https://raw.githubusercontent.com/sinspired/subs-check/main/doc/gist.md)。
+- **WebDAV**：保存到 WebDAV 服务器 [配置方法](https://raw.githubusercontent.com/sinspired/subs-check/main/doc/webdav.md)。
 - **S3**：保存到 S3 对象存储。
 
 ## 📲 订阅使用方法
@@ -333,12 +408,12 @@ http://127.0.0.1:8299/api/file/mihomo
 >
 > subs-check本身会在测试完后保存三个文件到output目录中；output目录中的所有文件会被8199端口提供文件服务
 
-| 服务地址                        | 格式说明                | 来源说明|
-|-------------------------------|-------------------|----|
-| `http://127.0.0.1:8199/sub/all.yaml`   | Clash 格式节点 |由subs-check直接生成|
-| `http://127.0.0.1:8199/sub/mihomo.yaml`| 带分流规则的 Mihomo/Clash 订阅 |从上方sub-store转换下载后提供|
-| `http://127.0.0.1:8199/sub/base64.txt` | Base64 格式订阅 |从上方sub-store转换下载后提供|
-| `http://127.0.0.1:8199/sub/history.yaml` | Clash 格式节点 |历次检测可用节点|
+| 服务地址                                 | 格式说明                       | 来源说明                      |
+| ---------------------------------------- | ------------------------------ | ----------------------------- |
+| `http://127.0.0.1:8199/sub/all.yaml`     | Clash 格式节点                 | 由subs-check直接生成          |
+| `http://127.0.0.1:8199/sub/mihomo.yaml`  | 带分流规则的 Mihomo/Clash 订阅 | 从上方sub-store转换下载后提供 |
+| `http://127.0.0.1:8199/sub/base64.txt`   | Base64 格式订阅                | 从上方sub-store转换下载后提供 |
+| `http://127.0.0.1:8199/sub/history.yaml` | Clash 格式节点                 | 历次检测可用节点              |
 
 ## 🗺️ 架构图
 

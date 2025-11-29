@@ -50,7 +50,7 @@ High-performance proxy subscription checker.
 - [x] ♾️ 支持检测百万-千万量级的节点库，依然保持较低的内存占用
 - [ ] 🚧 本项目现接受issure反馈
 
-### 📖 教程
+### 📖 教程 [教程](./教程)
 
 - 🐳 教程：[Docker 部署](#-docker-运行)
   - [🔁 使用 WatchTowe 自动更新docker镜像并通知](#-使用watchtower自动更新docker镜像并通知)
